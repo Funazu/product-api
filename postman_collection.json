@@ -1,0 +1,323 @@
+{
+  "info": {
+    "name": "Products API - Praktikum 7 (Skenario)",
+    "description": "Collection ini dirancang untuk sekali jalan dengan Collection Runner.\n\nSkenario:\n1. GET /products - Melihat semua produk\n2. GET /products/1 - Cari produk by ID (sukses)\n3. GET /products/999 - Cari produk by ID (error handling)\n4. POST /products - Tambah produk baru (ID akan disimpan otomatis)\n5. PUT /products/{{createdId}} - Update produk yang baru dibuat\n6. GET /products/category/Elektronik - Filter by kategori\n7. GET /products/available - Filter produk tersedia\n8. DELETE /products/{{createdId}} - Hapus produk yang baru dibuat\n\nCara pakai: Import ke Postman, klik \"Run Collection\", pilih \"Run automatically\".",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - GET /products (Semua Produk)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response berupa array\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "    pm.expect(jsonData.length).to.be.at.least(5);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/products",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["products"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02 - GET /products/1 (Sukses)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response berisi data produk id 1\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id).to.eql(1);",
+              "    pm.expect(jsonData.name).to.eql(\"Laptop\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/products/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["products", "1"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03 - GET /products/999 (Error Not Found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Pesan error sesuai\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.include(\"tidak ditemukan\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/products/999",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["products", "999"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 - POST /products (Tambah Produk Baru)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Produk berhasil dibuat dengan id baru\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id).to.not.eql(undefined);",
+              "    pm.expect(jsonData.name).to.eql(\"Smartwatch\");",
+              "    ",
+              "    // Simpan ID produk yang baru dibuat untuk dipakai di request selanjutnya",
+              "    pm.collectionVariables.set(\"createdId\", jsonData.id);",
+              "    pm.collectionVariables.set(\"createdName\", jsonData.name);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Smartwatch\",\n  \"price\": 1500000,\n  \"category\": \"Elektronik\",\n  \"stock\": 12,\n  \"isAvailable\": true\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/products",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["products"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 - PUT /products/{{createdId}} (Update Produk)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Harga berhasil diupdate\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.price).to.eql(1800000);",
+              "    pm.expect(jsonData.name).to.eql(pm.collectionVariables.get(\"createdName\"));",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 1800000,\n  \"stock\": 8\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/products/{{createdId}}",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["products", "{{createdId}}"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 - GET /products/category/Elektronik (Filter by Kategori)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Semua produk memiliki kategori Elektronik\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "    jsonData.forEach(function(product) {",
+              "        pm.expect(product.category).to.eql(\"Elektronik\");",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/products/category/Elektronik",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["products", "category", "Elektronik"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 - GET /products/available (Filter Tersedia)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Semua produk memiliki stok > 0 dan isAvailable = true\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "    jsonData.forEach(function(product) {",
+              "        pm.expect(product.stock).to.be.greaterThan(0);",
+              "        pm.expect(product.isAvailable).to.eql(true);",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/products/available",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["products", "available"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 - DELETE /products/{{createdId}} (Hapus Produk)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code 200/201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Pesan sukses\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.include(\"berhasil dihapus\");",
+              "});",
+              "",
+              "// Verifikasi produk benar-benar terhapus",
+              "pm.sendRequest(\"http://localhost:3000/products/\" + pm.collectionVariables.get(\"createdId\"), function (err, res) {",
+              "    pm.test(\"Produk sudah tidak ada di database\", function () {",
+              "        pm.expect(res.code).to.eql(404);",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/products/{{createdId}}",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["products", "{{createdId}}"]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "createdId",
+      "value": ""
+    },
+    {
+      "key": "createdName",
+      "value": ""
+    }
+  ]
+}
